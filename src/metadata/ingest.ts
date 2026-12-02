@@ -72,8 +72,9 @@ async function ingestOne(db: IDBDatabase, file: File): Promise<IngestResult> {
       return { name: file.name, outcome: 'duplicate' };
     }
     const metadata = await parseInWorker(file);
-    if (metadata.audio.format === 'unknown') {
-      throw new Error('Unsupported or unrecognised audio file');
+    // Phase 1 parses MP3 and FLAC only. Other containers are rejected until the Phase 2 decode path.
+    if (metadata.audio.format !== 'mp3' && metadata.audio.format !== 'flac') {
+      throw new Error('Unsupported format: Phase 1 imports MP3 and FLAC');
     }
     const record = buildTrackRecord(file, fingerprint, metadata);
     const artwork = metadata.artwork
