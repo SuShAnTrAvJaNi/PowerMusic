@@ -108,19 +108,16 @@ function buildRow(
   onRemove: () => void,
   onPlay: () => void,
 ): HTMLLIElement {
+  // The row is a plain list item. Play is a real button, and Remove is its sibling, so there are no
+  // nested interactive elements.
   const row = el('li', 'track-row');
   row.setAttribute('data-testid', 'track-row');
   row.dataset.trackId = track.id;
-  row.tabIndex = 0;
-  row.setAttribute('role', 'button');
-  row.setAttribute('aria-label', `Play ${track.title}`);
-  row.addEventListener('click', onPlay);
-  row.addEventListener('keydown', (event) => {
-    if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault();
-      onPlay();
-    }
-  });
+
+  const play = el('button', 'track-play');
+  play.type = 'button';
+  play.setAttribute('aria-label', `Play ${track.title}`);
+  play.addEventListener('click', onPlay);
 
   const art = el('img', 'track-art');
   art.alt = '';
@@ -140,15 +137,14 @@ function buildRow(
     el('span', 'track-details', describe(track)),
   );
 
+  play.append(art, meta);
+
   const remove = el('button', 'icon-button', 'Remove');
   remove.type = 'button';
   remove.setAttribute('aria-label', `Remove ${track.title}`);
-  remove.addEventListener('click', (event) => {
-    event.stopPropagation();
-    onRemove();
-  });
+  remove.addEventListener('click', onRemove);
 
-  row.append(art, meta, remove);
+  row.append(play, remove);
   return row;
 }
 
