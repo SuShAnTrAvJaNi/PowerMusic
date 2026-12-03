@@ -1,12 +1,64 @@
 // Typed access to the IndexedDB stores. Every function opens its own transaction and
 // resolves only after the transaction has committed.
 import type { TrackRecord } from '../metadata/types';
+import type { EqPreset, PresetBinding } from '../eq/types';
 import { requestToPromise, transactionDone } from './idb';
 
 const TRACKS = 'tracks';
 const BLOBS = 'blobs';
 const ARTWORK = 'artwork';
 const SETTINGS = 'settings';
+const PRESETS = 'presets';
+const BINDINGS = 'bindings';
+
+export async function listPresets(db: IDBDatabase): Promise<EqPreset[]> {
+  const tx = db.transaction(PRESETS, 'readonly');
+  const done = transactionDone(tx);
+  const rows = await requestToPromise<EqPreset[]>(tx.objectStore(PRESETS).getAll());
+  await done;
+  return rows.sort((a, b) => a.name.localeCompare(b.name));
+}
+
+export async function putPreset(db: IDBDatabase, preset: EqPreset): Promise<void> {
+  const tx = db.transaction(PRESETS, 'readwrite');
+  const done = transactionDone(tx);
+  tx.objectStore(PRESETS).put(preset);
+  await done;
+}
+
+export async function deletePreset(db: IDBDatabase, presetId: string): Promise<void> {
+  const tx = db.transaction([PRESETS, BINDINGS], 'readwrite');
+  const done = transactionDone(tx);
+  tx.objectStore(PRESETS).delete(presetId);
+  // Remove bindings that pointed at the deleted preset so resolution never finds a dangling id.
+  const bindings = await requestToPromise<PresetBinding[]>(tx.objectStore(BINDINGS).getAll());
+  for (const binding of bindings) {
+    if (binding.presetId === presetId) tx.objectStore(BINDINGS).delete(binding.key);
+  }
+  await done;
+}
+
+export async function listBindings(db: IDBDatabase): Promise<PresetBinding[]> {
+  const tx = db.transaction(BINDINGS, 'readonly');
+  const done = transactionDone(tx);
+  const rows = await requestToPromise<PresetBinding[]>(tx.objectStore(BINDINGS).getAll());
+  await done;
+  return rows;
+}
+
+export async function putBinding(db: IDBDatabase, binding: PresetBinding): Promise<void> {
+  const tx = db.transaction(BINDINGS, 'readwrite');
+  const done = transactionDone(tx);
+  tx.objectStore(BINDINGS).put(binding);
+  await done;
+}
+
+export async function deleteBinding(db: IDBDatabase, key: string): Promise<void> {
+  const tx = db.transaction(BINDINGS, 'readwrite');
+  const done = transactionDone(tx);
+  tx.objectStore(BINDINGS).delete(key);
+  await done;
+}
 
 interface StoredBlob {
   trackId: string;

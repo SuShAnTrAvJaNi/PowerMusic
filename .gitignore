@@ -7,3 +7,4 @@ blob-report/
 coverage/
 *.log
 .DS_Store
+public/worklets/

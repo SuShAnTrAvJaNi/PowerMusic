@@ -1,24 +1,30 @@
 {
   "name": "powermusic",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "description": "Offline-first static web audio player combining Apple Music and Poweramp Equalizer.",
   "license": "UNLICENSED",
   "scripts": {
+    "worklet:build": "node scripts/build-worklet.mjs",
     "dev": "vite",
+    "predev": "npm run worklet:build",
     "icons": "node scripts/gen-icons.mjs",
     "typecheck": "tsc --noEmit",
     "build": "tsc --noEmit && vite build && node scripts/gen-precache.mjs && node scripts/check-relative-paths.mjs",
+    "prebuild": "npm run worklet:build",
     "serve:dist": "node scripts/serve-subpath.mjs",
     "test:unit": "vitest run",
     "test:e2e": "playwright test",
+    "pretest:e2e": "npm run worklet:build",
     "test:e2e:dev": "PM_TARGET=dev playwright test",
+    "pretest:e2e:dev": "npm run worklet:build",
     "verify": "npm run typecheck && npm run test:unit && npm run build && npm run test:e2e"
   },
   "devDependencies": {
     "@playwright/test": "^1.49.1",
     "@types/node": "^22.10.2",
+    "esbuild": "^0.21.5",
     "typescript": "^5.6.3",
     "vite": "^5.4.11",
     "vitest": "^2.1.8"
