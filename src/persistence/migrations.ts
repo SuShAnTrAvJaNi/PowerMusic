@@ -19,6 +19,15 @@ export const MIGRATIONS: readonly Migration[] = [
       db.createObjectStore('settings', { keyPath: 'key' });
     },
   },
+  {
+    version: 2,
+    name: 'eq-presets-and-bindings',
+    apply(db) {
+      db.createObjectStore('presets', { keyPath: 'id' });
+      const bindings = db.createObjectStore('bindings', { keyPath: 'key' });
+      bindings.createIndex('scope', 'scope', { unique: false });
+    },
+  },
 ];
 
 export const LATEST_VERSION: number = MIGRATIONS.reduce((max, migration) => Math.max(max, migration.version), 0);
