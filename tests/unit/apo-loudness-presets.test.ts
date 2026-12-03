@@ -47,13 +47,46 @@ describe('Equalizer APO text format', () => {
     });
   });
 
-  it('skips channel-specific bands on export with a warning', () => {
-    const exported = exportApo({
-      preampDb: 0,
-      bands: [{ enabled: true, type: 'peaking', frequencyHz: 1000, gainDb: 2, q: 1, routing: 'left' }],
-    });
-    expect(exported.text).not.toContain('Filter 1');
-    expect(exported.warnings).toHaveLength(1);
+  it('parses Channel lines and applies them to the Filter lines beneath', () => {
+    const text = [
+      'Preamp: -2 dB',
+      'Channel: L',
+      'Filter 1: ON PK Fc 500 Hz Gain 3 dB Q 1',
+      'Channel: R',
+      'Filter 2: ON LP Fc 8000 Hz Q 0.7',
+      'Channel: ALL',
+      'Filter 3: ON HP Fc 40 Hz Q 0.5',
+      'Channel: L R',
+      'Filter 4: ON PK Fc 2000 Hz Gain -1 dB Q 2',
+    ].join('\n');
+    const result = parseApo(text);
+    expect(result.bands.map((band) => band.routing)).toEqual(['left', 'right', 'stereo', 'stereo']);
+    expect(result.bands[1]?.type).toBe('lowpass');
+    expect(result.warnings).toEqual([]);
+  });
+
+  it('skips filters on non-stereo channel positions with a warning', () => {
+    const result = parseApo('Channel: C\nFilter 1: ON PK Fc 1000 Hz Gain 2 dB Q 1\n');
+    expect(result.bands).toHaveLength(0);
+    expect(result.warnings.some((warning) => warning.includes('unsupported'))).toBe(true);
+  });
+
+  it('exports per-channel bands with Channel lines and round-trips them', () => {
+    const bands = [
+      { enabled: true, type: 'peaking' as const, frequencyHz: 1000, gainDb: 2, q: 1, routing: 'left' as const },
+      { enabled: true, type: 'peaking' as const, frequencyHz: 3000, gainDb: -2, q: 1, routing: 'left' as const },
+      { enabled: true, type: 'highpass' as const, frequencyHz: 50, gainDb: 0, q: 0.5, routing: 'stereo' as const },
+      { enabled: false, type: 'peaking' as const, frequencyHz: 200, gainDb: 1, q: 1, routing: 'right' as const },
+    ];
+    const exported = exportApo({ preampDb: -1, bands });
+    expect(exported.text).toContain('Channel: L\nFilter 1');
+    expect(exported.text.match(/Channel: L/g)).toHaveLength(1);
+    expect(exported.text).toContain('Channel: ALL\nFilter 3');
+    expect(exported.text).toContain('Channel: R\nFilter 4');
+    const again = parseApo(exported.text);
+    expect(again.bands.map((band) => band.routing)).toEqual(['left', 'left', 'stereo', 'right']);
+    expect(again.bands[3]?.enabled).toBe(false);
+    expect(again.warnings).toEqual([]);
   });
 });
 

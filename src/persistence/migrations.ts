@@ -28,6 +28,13 @@ export const MIGRATIONS: readonly Migration[] = [
       bindings.createIndex('scope', 'scope', { unique: false });
     },
   },
+  {
+    version: 3,
+    name: 'lyrics',
+    apply(db) {
+      db.createObjectStore('lyrics', { keyPath: 'trackId' });
+    },
+  },
 ];
 
 export const LATEST_VERSION: number = MIGRATIONS.reduce((max, migration) => Math.max(max, migration.version), 0);

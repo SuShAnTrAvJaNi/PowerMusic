@@ -7,6 +7,8 @@ const AUDIO_ACCEPT = 'audio/*,.flac,.mp3,.m4a,.aac,.wav,.ogg,.opus';
 
 export interface LibraryOptions {
   persistent: boolean;
+  // Called when a row is tapped. The queue is the library in its displayed order.
+  onPlay?: (queue: TrackRecord[], index: number) => void;
 }
 
 export function mountLibrary(root: HTMLElement, db: IDBDatabase, options: LibraryOptions): void {
@@ -46,9 +48,14 @@ export function mountLibrary(root: HTMLElement, db: IDBDatabase, options: Librar
       const blob = artwork[index];
       const artUrl = blob ? URL.createObjectURL(blob) : null;
       if (artUrl) nextUrls.push(artUrl);
-      return buildRow(track, artUrl, () => {
-        void removeTrack(track);
-      });
+      return buildRow(
+        track,
+        artUrl,
+        () => {
+          void removeTrack(track);
+        },
+        () => options.onPlay?.(tracks, index),
+      );
     });
 
     list.replaceChildren(...rows);
@@ -95,10 +102,25 @@ export function mountLibrary(root: HTMLElement, db: IDBDatabase, options: Librar
   });
 }
 
-function buildRow(track: TrackRecord, artUrl: string | null, onRemove: () => void): HTMLLIElement {
+function buildRow(
+  track: TrackRecord,
+  artUrl: string | null,
+  onRemove: () => void,
+  onPlay: () => void,
+): HTMLLIElement {
   const row = el('li', 'track-row');
   row.setAttribute('data-testid', 'track-row');
   row.dataset.trackId = track.id;
+  row.tabIndex = 0;
+  row.setAttribute('role', 'button');
+  row.setAttribute('aria-label', `Play ${track.title}`);
+  row.addEventListener('click', onPlay);
+  row.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      onPlay();
+    }
+  });
 
   const art = el('img', 'track-art');
   art.alt = '';
@@ -121,7 +143,10 @@ function buildRow(track: TrackRecord, artUrl: string | null, onRemove: () => voi
   const remove = el('button', 'icon-button', 'Remove');
   remove.type = 'button';
   remove.setAttribute('aria-label', `Remove ${track.title}`);
-  remove.addEventListener('click', onRemove);
+  remove.addEventListener('click', (event) => {
+    event.stopPropagation();
+    onRemove();
+  });
 
   row.append(art, meta, remove);
   return row;
