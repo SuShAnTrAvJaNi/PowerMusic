@@ -10,6 +10,7 @@ const ARTWORK = 'artwork';
 const SETTINGS = 'settings';
 const PRESETS = 'presets';
 const BINDINGS = 'bindings';
+const LYRICS = 'lyrics';
 
 export async function listPresets(db: IDBDatabase): Promise<EqPreset[]> {
   const tx = db.transaction(PRESETS, 'readonly');
@@ -108,11 +109,40 @@ export async function saveTrack(
 }
 
 export async function deleteTrack(db: IDBDatabase, trackId: string): Promise<void> {
-  const tx = db.transaction([TRACKS, BLOBS, ARTWORK], 'readwrite');
+  const tx = db.transaction([TRACKS, BLOBS, ARTWORK, LYRICS], 'readwrite');
   const done = transactionDone(tx);
   tx.objectStore(TRACKS).delete(trackId);
   tx.objectStore(BLOBS).delete(trackId);
   tx.objectStore(ARTWORK).delete(trackId);
+  tx.objectStore(LYRICS).delete(trackId);
+  await done;
+}
+
+export interface LyricsRecord {
+  trackId: string;
+  format: 'lrc' | 'ttml';
+  text: string;
+}
+
+export async function getLyrics(db: IDBDatabase, trackId: string): Promise<LyricsRecord | undefined> {
+  const tx = db.transaction(LYRICS, 'readonly');
+  const done = transactionDone(tx);
+  const row = await requestToPromise<LyricsRecord | undefined>(tx.objectStore(LYRICS).get(trackId));
+  await done;
+  return row;
+}
+
+export async function putLyrics(db: IDBDatabase, record: LyricsRecord): Promise<void> {
+  const tx = db.transaction(LYRICS, 'readwrite');
+  const done = transactionDone(tx);
+  tx.objectStore(LYRICS).put(record);
+  await done;
+}
+
+export async function deleteLyrics(db: IDBDatabase, trackId: string): Promise<void> {
+  const tx = db.transaction(LYRICS, 'readwrite');
+  const done = transactionDone(tx);
+  tx.objectStore(LYRICS).delete(trackId);
   await done;
 }
 

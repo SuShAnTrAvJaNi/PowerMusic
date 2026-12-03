@@ -9,8 +9,43 @@ Phase 1: project scaffold, cache-first service worker, PWA manifest, IndexedDB l
 ID3v2/ID3v1, FLAC and MP3 metadata parsing.
 
 Phase 2: the 64-bit DSP engine as an AudioWorklet, Apple Music EQ presets, Equalizer APO import and
-export, the AutoEQ loader, and 3-tier preset binding. Playback, the transport UI, the visuals,
-AutoMix and kinetic lyrics come in later phases.
+export, the AutoEQ loader, and 3-tier preset binding.
+
+Phase 3: the Liquid Glass player UI, the OKLCH ambient mesh, kinetic lyrics (LRC and TTML), lyric
+card export, and the pointer gesture router. AutoMix, WSOLA time-stretch and the EQ spline canvas
+come in later phases.
+
+## Player (Phase 3)
+
+- **Playback:** one deck. An `HTMLAudioElement` feeds the DSP worklet. Tapping a library row plays
+  that track and queues the visible list. Gapless dual-deck scheduling is not built yet.
+- **MiniPlayer:** a quick tap expands Now Playing. A leftward or rightward swipe skips. An upward
+  swipe expands.
+- **Now Playing:** a swipe down collapses it, but only from the artwork, header, or title area and
+  only when the lyrics are scrolled to the top.
+- **Scrubber:** dragging sideways seeks. Dragging down slows the seek to 0.5×, 0.25×, then 0.1×. A
+  tap seeks to that point.
+- **Previous:** before 3 s it goes to the previous track. From 3 s on it restarts the track. A
+  double tap always goes to the previous track.
+- **Quality Badge:** shows Lossless, Hi-Res, or Lossy. Tapping it opens a popover with codec,
+  sample rate, bit depth, channels, Sound Check gain, and output. The LIMIT badge lights when the
+  limiter is holding gain reduction.
+- **Lyrics:** import `.lrc` or `.ttml` per track. Each syllable sweeps as it plays, and lines
+  further from the active line blur. Scrolling by hand shows a Sync pill that resumes auto-follow.
+  Tapping a line seeks to it. Translations toggle with 文A. A long press on a line enters share
+  mode. You can select 1 to 5 consecutive lines and save them as a 1080×1350 PNG.
+- **Visuals:** four OKLCH orbs drawn on a canvas, with colours taken from the artwork. Lightness is
+  clamped to 0.22–0.58. Motion is off when the OS requests reduced motion.
+
+Lyric parsing is in `src/lyrics/`. TTML uses a small built-in XML reader, so it runs in Node tests.
+
+### Known limits (Phase 3)
+
+- Sound Check uses ReplayGain tags only. It does not measure loudness from the audio yet.
+- The Previous button has no hold-to-rewind or fast-forward gesture yet.
+- Lyric card text uses system fonts, and the card is not scaled for screen size.
+- `prefers-reduced-motion` disables the mesh animation and the sheet transition, but the spring
+  scale on artwork still animates.
 
 ## DSP engine (Phase 2)
 

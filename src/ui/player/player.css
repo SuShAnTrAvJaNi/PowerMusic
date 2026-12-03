@@ -1,0 +1,604 @@
+/* Liquid Glass player.
+   Z0  ambient OKLCH mesh canvas (.np-mesh)
+   Z1  gradient-masked content and lyrics (.np-body, .lyrics-scroll)
+   Z2  controls with backdrop blur and a directional specular edge (.glass)
+   Z3  popovers and telemetry (.quality-popover) */
+
+:root {
+  --glass-fill: color-mix(in oklab, #ffffff 9%, transparent);
+  --glass-fill-strong: color-mix(in oklab, #ffffff 16%, transparent);
+  --glass-edge-light: color-mix(in oklab, #ffffff 42%, transparent);
+  --glass-edge-dark: color-mix(in oklab, #000000 30%, transparent);
+  --glass-blur: blur(48px) saturate(190%);
+  --text-primary: #f5f6fa;
+  --text-secondary: color-mix(in oklab, #f5f6fa 68%, transparent);
+  --spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --sheet-ease: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.glass {
+  background: var(--glass-fill);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid transparent;
+  border-radius: 22px;
+  box-shadow:
+    inset 1px 1px 0 var(--glass-edge-light),
+    inset -1px -1px 0 var(--glass-edge-dark),
+    0 10px 30px color-mix(in oklab, #000000 35%, transparent);
+}
+
+/* ---- Mini player ----------------------------------------------------------------------- */
+
+.mini-player {
+  position: fixed;
+  left: max(12px, env(safe-area-inset-left));
+  right: max(12px, env(safe-area-inset-right));
+  bottom: max(12px, env(safe-area-inset-bottom));
+  z-index: 30;
+  display: grid;
+  grid-template-columns: 48px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px 10px 10px;
+  color: var(--text-primary);
+  touch-action: pan-y;
+  cursor: pointer;
+  user-select: none;
+}
+
+.mini-player[hidden] {
+  display: none;
+}
+
+.mini-art {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  object-fit: cover;
+  background: var(--glass-fill-strong);
+  transition: transform 350ms var(--spring);
+}
+
+.mini-art.is-playing {
+  transform: scale(1);
+}
+
+.mini-art:not(.is-playing) {
+  transform: scale(0.78);
+}
+
+.mini-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.mini-title,
+.mini-artist {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.mini-title {
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.mini-artist {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.icon-button--play {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: none;
+  background: var(--glass-fill-strong);
+  color: var(--text-primary);
+  font-size: 0;
+}
+
+.icon-button--play::before {
+  content: '';
+  display: block;
+  margin: auto;
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 9px 0 9px 15px;
+  border-color: transparent transparent transparent currentColor;
+}
+
+.icon-button--play[aria-label='Pause']::before {
+  width: 12px;
+  height: 18px;
+  border: none;
+  background: linear-gradient(currentColor, currentColor) left / 4px 100% no-repeat,
+    linear-gradient(currentColor, currentColor) right / 4px 100% no-repeat;
+}
+
+/* ---- Now Playing sheet ----------------------------------------------------------------- */
+
+.now-playing {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  color: var(--text-primary);
+  transform: translateY(100%);
+  transition: transform 420ms var(--sheet-ease);
+  pointer-events: none;
+  overflow: hidden;
+  touch-action: pan-y;
+}
+
+.now-playing.is-open {
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.np-mesh {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  filter: saturate(120%);
+}
+
+.np-header {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: max(14px, env(safe-area-inset-top)) 18px 10px;
+}
+
+.np-body {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 8px 22px max(24px, env(safe-area-inset-bottom));
+  overflow-y: auto;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 24px, #000 calc(100% - 32px), transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 24px, #000 calc(100% - 32px), transparent 100%);
+}
+
+.np-hero {
+  display: flex;
+  justify-content: center;
+}
+
+.artwork {
+  width: min(72vw, 360px);
+  aspect-ratio: 1;
+  border-radius: 24px;
+  overflow: hidden;
+  transition: transform 350ms var(--spring);
+  transform: scale(1);
+  box-shadow: 0 24px 60px color-mix(in oklab, #000000 50%, transparent);
+}
+
+.artwork.is-paused {
+  transform: scale(0.78);
+}
+
+.artwork-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.artwork-img.is-empty,
+.mini-art.is-empty {
+  background: linear-gradient(135deg, var(--glass-fill-strong), var(--glass-fill));
+}
+
+.np-meta {
+  text-align: center;
+}
+
+.np-title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.np-artist {
+  margin: 4px 0 0;
+  color: var(--text-secondary);
+  font-size: 16px;
+}
+
+.np-error {
+  margin: 0;
+  text-align: center;
+  color: #ffb4a8;
+  font-size: 14px;
+}
+
+.np-error[hidden] {
+  display: none;
+}
+
+.scrubber {
+  position: relative;
+  height: 28px;
+  border-radius: 14px;
+  padding: 0;
+  touch-action: none;
+  cursor: ew-resize;
+  overflow: hidden;
+}
+
+.scrubber-fill {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, var(--text-primary), color-mix(in oklab, var(--text-primary) 60%, transparent));
+  transform-origin: left center;
+  transform: scaleX(0);
+  opacity: 0.85;
+}
+
+.scrubber-preview {
+  position: absolute;
+  top: -26px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: var(--glass-fill-strong);
+}
+
+.scrubber-preview[hidden] {
+  display: none;
+}
+
+.np-times {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+  margin-top: -10px;
+}
+
+.transport {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 28px;
+  padding: 12px 18px;
+}
+
+.transport-button {
+  border: none;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 15px;
+  font-weight: 600;
+  padding: 10px 14px;
+  border-radius: 14px;
+  cursor: pointer;
+}
+
+.transport-button--play {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--glass-fill-strong);
+  font-size: 0;
+}
+
+.transport-button--play::before {
+  content: '';
+  display: block;
+  margin: auto;
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 12px 0 12px 20px;
+  border-color: transparent transparent transparent currentColor;
+}
+
+.transport-button--play[aria-label='Pause']::before {
+  width: 16px;
+  height: 22px;
+  border: none;
+  background: linear-gradient(currentColor, currentColor) left / 5px 100% no-repeat,
+    linear-gradient(currentColor, currentColor) right / 5px 100% no-repeat;
+}
+
+.np-lyrics {
+  min-height: 60vh;
+}
+
+/* ---- Lyrics ------------------------------------------------------------------------------ */
+
+.lyrics {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.lyrics-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.chip {
+  border: none;
+  border-radius: 999px;
+  padding: 6px 14px;
+  background: var(--glass-fill);
+  color: var(--text-primary);
+  font-size: 14px;
+  cursor: pointer;
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+
+.chip[aria-pressed='true'] {
+  background: var(--glass-fill-strong);
+}
+
+.chip--primary {
+  background: var(--glass-fill-strong);
+  font-weight: 600;
+}
+
+.chip:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.lyrics-scroll {
+  position: relative;
+  max-height: 58vh;
+  overflow-y: auto;
+  scroll-behavior: smooth;
+  padding: 30vh 0;
+}
+
+.lyrics-empty {
+  text-align: center;
+  color: var(--text-secondary);
+}
+
+.lyrics-empty[hidden] {
+  display: none;
+}
+
+.lyrics-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.lyric-line {
+  position: relative;
+  padding: 0 4px;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: color-mix(in oklab, var(--text-primary) 40%, transparent);
+  transition: color 300ms ease, filter 300ms ease, transform 300ms var(--spring);
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.lyric-line[data-agent='v2'] {
+  text-align: right;
+}
+
+.lyric-line.is-active {
+  color: var(--text-primary);
+  transform: scale(1.02);
+  transform-origin: left center;
+}
+
+.lyric-line.is-selected {
+  outline: 2px solid var(--glass-edge-light);
+  outline-offset: 6px;
+  border-radius: 8px;
+}
+
+/* Gradient sweep: each syllable is filled left to right by its --p value (0 to 1). */
+.syl {
+  --p: 0;
+  background-image: linear-gradient(90deg, var(--text-primary) calc(var(--p) * 100%), color-mix(in oklab, var(--text-primary) 40%, transparent) calc(var(--p) * 100%));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  white-space: pre-wrap;
+}
+
+.lyric-line:not(.is-active) .syl {
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  color: inherit;
+  background-image: none;
+}
+
+.lyric-line.is-active .syl {
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+.syl--blank {
+  color: inherit;
+  background-image: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+}
+
+.lyric-translation,
+.lyric-backing {
+  display: block;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+.lyric-translation,
+.lyric-backing {
+  display: none;
+}
+
+.lyrics-list.show-translations .lyric-translation {
+  display: block;
+}
+
+.lyric-backing {
+  display: block;
+  font-style: italic;
+  font-size: 15px;
+}
+
+.sync-pill {
+  position: sticky;
+  bottom: 8px;
+  align-self: center;
+  border: none;
+  border-radius: 999px;
+  padding: 8px 18px;
+  font-weight: 600;
+  color: var(--text-primary);
+  background: var(--glass-fill-strong);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  cursor: pointer;
+}
+
+.sync-pill[hidden],
+.sharing-bar[hidden] {
+  display: none;
+}
+
+.sharing-bar {
+  position: sticky;
+  bottom: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 18px;
+  background: var(--glass-fill-strong);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  font-size: 14px;
+}
+
+.sharing-count {
+  color: var(--text-secondary);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---- Badges and popovers ----------------------------------------------------------------- */
+
+.quality-badge,
+.limit-badge {
+  border: none;
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.quality-badge[data-quality='Hi-Res'] {
+  box-shadow: inset 0 0 0 1px var(--glass-edge-light);
+}
+
+.limit-badge {
+  background: color-mix(in oklab, #ff6b5b 45%, transparent);
+  cursor: default;
+}
+
+.limit-badge[hidden] {
+  display: none;
+}
+
+.icon-button {
+  border: none;
+  border-radius: 999px;
+  padding: 8px 14px;
+  color: var(--text-primary);
+  background: var(--glass-fill);
+  cursor: pointer;
+}
+
+.quality-popover {
+  position: absolute;
+  z-index: 3;
+  top: 58px;
+  right: 16px;
+  min-width: 240px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.quality-popover[hidden] {
+  display: none;
+}
+
+.quality-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 14px;
+}
+
+.quality-label {
+  color: var(--text-secondary);
+}
+
+.quality-value {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .now-playing,
+  .artwork,
+  .mini-art,
+  .lyric-line,
+  .lyrics-scroll {
+    transition: none;
+  }
+  .lyrics-scroll {
+    scroll-behavior: auto;
+  }
+}
