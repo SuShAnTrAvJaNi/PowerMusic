@@ -99,6 +99,20 @@ export class Player {
     return (this.scheduler?.hasActive ?? false) && (this.scheduler?.running ?? false);
   }
 
+  // Dual L/R analysers on the post-DSP signal. Null until the audio graph has been built.
+  get analyserNodes(): { left: AnalyserNode; right: AnalyserNode } | null {
+    return this.scheduler?.analyserNodes ?? null;
+  }
+
+  // The DSP worklet node, which Milkdrop connects to. Null if the worklet failed to load.
+  get outputNode(): AudioNode | null {
+    return this.dsp?.audioNode ?? null;
+  }
+
+  get audioContext(): AudioContext | null {
+    return this.context;
+  }
+
   subscribe(listener: Listener): () => void {
     this.listeners.add(listener);
     return () => this.listeners.delete(listener);

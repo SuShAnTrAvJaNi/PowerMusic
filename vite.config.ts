@@ -10,6 +10,9 @@ export default defineConfig({
     assetsDir: 'assets',
     emptyOutDir: true,
     sourcemap: false,
+    // The Butterchurn preset pack is a lazy chunk (~650 kB). It loads only when Milkdrop is opened,
+    // and the service worker caches it at runtime, so it stays out of the precache.
+    chunkSizeWarningLimit: 1000,
   },
   worker: {
     format: 'es',
