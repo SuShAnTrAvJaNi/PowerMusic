@@ -31,5 +31,9 @@
   },
   "engines": {
     "node": ">=20.11"
+  },
+  "dependencies": {
+    "butterchurn": "2.6.7",
+    "butterchurn-presets": "2.4.7"
   }
 }

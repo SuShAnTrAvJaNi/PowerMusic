@@ -12,8 +12,80 @@ Phase 2: the 64-bit DSP engine as an AudioWorklet, Apple Music EQ presets, Equal
 export, the AutoEQ loader, and 3-tier preset binding.
 
 Phase 3: the Liquid Glass player UI, the OKLCH ambient mesh, kinetic lyrics (LRC and TTML), lyric
-card export, and the pointer gesture router. AutoMix, WSOLA time-stretch and the EQ spline canvas
-come in later phases.
+card export, and the pointer gesture router.
+
+Phase 4: the dual-deck scheduler (gapless joins, equal-power crossfades of 0–12 s, a 24 dB/oct bass
+swap), AutoMix with WSOLA tempo alignment, a worker for BPM and BS.1770-style loudness, the three-deck
+DSP cockpit with the interactive spline EQ, the Presets & AutoEQ drawer, and the full-screen
+visualizer (Spectrum, Oscilloscope, Butterchurn Milkdrop).
+
+## Phase 4: scheduler, DSP cockpit, and visualizer
+
+### Playback engine
+
+- Tracks decode into `AudioBuffer`s and play on two `AudioBufferSourceNode` decks. Each deck runs
+  through a 24 dB/oct high-pass pair and a gain stage, into the DSP worklet.
+- Transitions are scheduled on the AudioContext clock. Gapless joins are sample-accurate, and
+  crossfades use `cos`/`sin` equal-power curves over 0–12 s. The fade is capped at half the shorter
+  track.
+- AutoMix estimates BPM from onset energy. The incoming track is time-stretched with WSOLA to match
+  the outgoing tempo, limited to ±8%. A bass swap moves each deck's high-pass from 20 to 200 Hz.
+- Pause suspends the AudioContext, which freezes the clock, so positions stay correct without
+  bookkeeping.
+- A worker computes BS.1770-style integrated loudness and true peak. Measured loudness drives Sound
+  Check ahead of ReplayGain tags.
+- Only the next track is pre-decoded. A finished deck releases its buffer and nodes. Audio never uses
+  object URLs.
+- Hold Previous or Next for about 450 ms to scan at about 4× speed. Releasing resumes at the scanned
+  position.
+
+### DSP cockpit
+
+- **Deck 1 (EQ):** the spline response is computed from the same biquad coefficients as the worklet,
+  at 60 fps. Individual translucent band curves sit under the summed curve. Gestures: drag a node for
+  frequency and gain, pinch or wheel for Q, double-tap a node for 0.0 dB, long-press a node for the
+  filter type and L / R / L+R routing, double-tap empty canvas for ±15 / ±6 dB zoom, and swipe-draw in
+  Graphic mode (5–32 bands).
+- **Deck 2 (Tone):** Bass and Treble knobs. Moving outward from a knob's centre gives finer control.
+  Each shelf has micro-sliders for corner frequency and Q. Also Preamp, Balance, Smooth Tone Gains,
+  the Apple Sing vocal slider (0–100%), and Sound Enhancer.
+- **Deck 3 (Dynamics):** compressor, and the 0 dBFS limiter with LIMIT telemetry.
+- Swipe left or right, or use the tabs, to move between decks.
+
+### Presets and AutoEQ
+
+- 22 Apple Music presets. Late Night also engages the compressor.
+- Saved presets are stored in IndexedDB.
+- Equalizer APO `.txt` import and export.
+- AutoEQ search and load. The index is bundled, and profile shards load lazily. No profiles are
+  bundled yet, because upstream data could not be downloaded.
+- Output bindings resolve as Per-Song > Specific Output Device > Generic Output Category, and apply
+  automatically when the track or output changes.
+
+### Visualizer
+
+- Full-screen Spectrum (log-spaced bars from the dual L/R analysers), Oscilloscope, and Milkdrop
+  (Butterchurn, native JSON presets).
+- Tap to toggle the HUD. Swipe to change preset in Milkdrop, or mode in the other modes.
+- Butterchurn and its preset pack load only when Milkdrop is first opened. They are excluded from
+  the precache and cached at runtime by the service worker.
+
+### Library
+
+- Each row is now a plain list item with a real play button and a sibling Remove button. There is
+  no nested interactive markup.
+
+### Known limits (Phase 4)
+
+- Output category and device binding use the AudioContext `sinkId`, which is Chromium-only. Other
+  browsers fall back to the `other` category and the default device key.
+- The loudness cache is in memory only. It is not yet persisted to IndexedDB.
+- Sound Check applies the track-level measured loudness even in album context.
+- WSOLA stretching runs in the worker, and it costs seconds for a 4-minute track.
+- Milkdrop requires WebGL2. Without it the visualizer reports the fact and stays on the 2D modes.
+- Apple Sing uses the centre-channel spectral method by default. Stem subtraction needs stems, which
+  are not available for most files.
+- The AutoEQ index is empty in this build.
 
 ## Player (Phase 3)
 

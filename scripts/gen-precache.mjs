@@ -22,7 +22,13 @@ async function walk(dir, prefix = '') {
   return files;
 }
 
-const files = (await walk(DIST)).filter((file) => file !== 'sw.js').sort();
+// Lazy Butterchurn chunks (the WebGL visualizer and its ~650 kB preset pack) are excluded. They are
+// fetched on first use and stored by the service worker's runtime cache instead of being precached.
+const LAZY_CHUNK = /^assets\/butterchurn/;
+const files = (await walk(DIST))
+  .filter((file) => file !== 'sw.js')
+  .filter((file) => !LAZY_CHUNK.test(file))
+  .sort();
 
 const hash = createHash('sha256');
 for (const file of files) {

@@ -20,6 +20,9 @@ import {
   type ScrubSpeed,
 } from '../gestures';
 import { LyricsPanel } from './lyrics-panel';
+import { mountEqScreen } from '../eq/eq-screen';
+import { mountPresetsDrawer, startBindingAutoApply } from '../eq/presets-drawer';
+import { mountVisualizer } from '../visualizer';
 import { qualityBadge, qualityRows } from './quality';
 
 export interface PlayerShellDeps {
@@ -33,8 +36,72 @@ interface ScrubState {
   targetSec: number;
 }
 
+// Long press on Previous or Next starts scanning. A short press keeps its normal action.
+const SCAN_HOLD_MS = 450;
+
 function ariaTime(seconds: number): string {
   return formatDuration(seconds);
+}
+
+// Binds press-and-hold scanning to a transport button. A hold starts scanning after SCAN_HOLD_MS.
+// Releasing resumes at the scanned position. The click that ends a scan is suppressed, so a hold
+// never also skips the track.
+function bindHoldToScan(
+  button: HTMLButtonElement,
+  direction: 1 | -1,
+  player: Player,
+  onTap: () => void,
+): () => void {
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  let scanning = false;
+
+  const clear = (): void => {
+    if (timer !== null) clearTimeout(timer);
+    timer = null;
+  };
+
+  const onDown = (event: PointerEvent): void => {
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    scanning = false;
+    clear();
+    timer = setTimeout(() => {
+      timer = null;
+      scanning = true;
+      player.scanStart(direction);
+    }, SCAN_HOLD_MS);
+  };
+
+  const onRelease = (): void => {
+    clear();
+    if (scanning) {
+      scanning = false;
+      player.scanStop();
+    }
+  };
+
+  const onClick = (event: MouseEvent): void => {
+    if (scanning) {
+      event.stopImmediatePropagation();
+      event.preventDefault();
+      return;
+    }
+    onTap();
+  };
+
+  button.addEventListener('pointerdown', onDown);
+  button.addEventListener('pointerup', onRelease);
+  button.addEventListener('pointerleave', onRelease);
+  button.addEventListener('pointercancel', onRelease);
+  button.addEventListener('click', onClick);
+
+  return () => {
+    clear();
+    button.removeEventListener('pointerdown', onDown);
+    button.removeEventListener('pointerup', onRelease);
+    button.removeEventListener('pointerleave', onRelease);
+    button.removeEventListener('pointercancel', onRelease);
+    button.removeEventListener('click', onClick);
+  };
 }
 
 export function mountPlayerShell(root: HTMLElement, deps: PlayerShellDeps): () => void {
@@ -71,8 +138,16 @@ export function mountPlayerShell(root: HTMLElement, deps: PlayerShellDeps): () =
   qualityButton.setAttribute('aria-expanded', 'false');
   const limitBadge = el('span', 'limit-badge', 'LIMIT');
   limitBadge.hidden = true;
+  const eqButton = el('button', 'quality-badge glass', 'DSP');
+  eqButton.type = 'button';
+  eqButton.setAttribute('data-testid', 'open-dsp');
+  eqButton.setAttribute('aria-label', 'Open DSP cockpit');
+  const vizButton = el('button', 'quality-badge glass', 'Visuals');
+  vizButton.type = 'button';
+  vizButton.setAttribute('data-testid', 'open-visualizer');
+  vizButton.setAttribute('aria-label', 'Open visualizer');
   const header = el('header', 'np-header');
-  header.append(collapse, limitBadge, qualityButton);
+  header.append(collapse, limitBadge, qualityButton, eqButton, vizButton);
 
   const artImage = el('img', 'artwork-img');
   artImage.alt = '';
@@ -107,12 +182,14 @@ export function mountPlayerShell(root: HTMLElement, deps: PlayerShellDeps): () =
   const previous = el('button', 'transport-button', 'Previous');
   previous.type = 'button';
   previous.setAttribute('aria-label', 'Previous');
+  previous.setAttribute('data-testid', 'previous');
   const playToggle = el('button', 'transport-button transport-button--play', 'Play');
   playToggle.type = 'button';
   playToggle.setAttribute('data-testid', 'play-toggle');
   const next = el('button', 'transport-button', 'Next');
   next.type = 'button';
   next.setAttribute('aria-label', 'Next');
+  next.setAttribute('data-testid', 'next');
   const transport = el('div', 'transport glass');
   transport.append(previous, playToggle, next);
 
@@ -139,6 +216,13 @@ export function mountPlayerShell(root: HTMLElement, deps: PlayerShellDeps): () =
   sheet.setAttribute('aria-hidden', 'true');
   sheet.append(meshCanvas, header, body, popover);
   root.append(mini, sheet);
+
+  // Shared overlays. The auto-apply controller re-applies output bindings on track and device change.
+  const autoApply = startBindingAutoApply(db, player);
+  void autoApply.refresh();
+  const presets = mountPresetsDrawer(root, { db, player, onAutoApply: autoApply });
+  const eqScreen = mountEqScreen(root, { player, onOpenPresets: () => presets.open() });
+  const visualizer = mountVisualizer(root, { player });
 
   // ---- State -------------------------------------------------------------------------------
   let open = false;
@@ -245,6 +329,8 @@ export function mountPlayerShell(root: HTMLElement, deps: PlayerShellDeps): () =
       button.textContent = label;
       button.setAttribute('aria-label', label);
     }
+    sheet.dataset.scanning = String(snapshot.scanning);
+    sheet.dataset.playing = String(snapshot.playing);
     artwork.classList.toggle('is-playing', snapshot.playing);
     artwork.classList.toggle('is-paused', !snapshot.playing);
     miniArt.classList.toggle('is-playing', snapshot.playing);
@@ -343,8 +429,10 @@ export function mountPlayerShell(root: HTMLElement, deps: PlayerShellDeps): () =
   };
   miniPlay.addEventListener('click', onPlayPress);
   playToggle.addEventListener('click', onPlayPress);
-  next.addEventListener('click', () => void player.next());
-  previous.addEventListener('click', () => void handlePrevious());
+  const releaseHolds = bindHoldToScan(previous, -1, player, () => void handlePrevious());
+  const releaseNextHold = bindHoldToScan(next, 1, player, () => void player.next());
+  eqButton.addEventListener('click', () => eqScreen.open());
+  vizButton.addEventListener('click', () => visualizer.open());
   collapse.addEventListener('click', () => setOpen(false));
   qualityButton.addEventListener('click', () => setPopover(popover.hidden));
   const onDocumentPointerDown = (event: PointerEvent): void => {
@@ -377,6 +465,12 @@ export function mountPlayerShell(root: HTMLElement, deps: PlayerShellDeps): () =
 
   return () => {
     unsubscribe();
+    releaseHolds();
+    releaseNextHold();
+    eqScreen.dispose();
+    presets.dispose();
+    autoApply.dispose();
+    visualizer.dispose();
     unbindMini();
     unbindSheet();
     unbindScrubber();

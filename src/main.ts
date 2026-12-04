@@ -1,5 +1,6 @@
 import './ui/app.css';
 import './ui/player/player.css';
+import './ui/dsp.css';
 import { Player } from './audio/player';
 import { openDatabase, requestPersistentStorage } from './persistence/idb';
 import { getAudioBlob } from './persistence/repos';
