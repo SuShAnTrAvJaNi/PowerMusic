@@ -25,9 +25,13 @@ async function walk(dir, prefix = '') {
 // Lazy Butterchurn chunks (the WebGL visualizer and its ~650 kB preset pack) are excluded. They are
 // fetched on first use and stored by the service worker's runtime cache instead of being precached.
 const LAZY_CHUNK = /^assets\/butterchurn/;
+// AutoEQ profile shards are fetched on first use and stored by the runtime cache. Only the small
+// index is precached, so the offline shell stays small and each profile costs bytes only when chosen.
+const LAZY_AUTOEQ_SHARD = /^data\/autoeq\/(?!index\.json$)/;
 const files = (await walk(DIST))
   .filter((file) => file !== 'sw.js')
   .filter((file) => !LAZY_CHUNK.test(file))
+  .filter((file) => !LAZY_AUTOEQ_SHARD.test(file))
   .sort();
 
 const hash = createHash('sha256');

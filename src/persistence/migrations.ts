@@ -35,6 +35,13 @@ export const MIGRATIONS: readonly Migration[] = [
       db.createObjectStore('lyrics', { keyPath: 'trackId' });
     },
   },
+  {
+    version: 4,
+    name: 'analysis-cache',
+    apply(db) {
+      db.createObjectStore('analysis', { keyPath: 'fingerprint' });
+    },
+  },
 ];
 
 export const LATEST_VERSION: number = MIGRATIONS.reduce((max, migration) => Math.max(max, migration.version), 0);

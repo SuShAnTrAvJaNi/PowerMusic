@@ -1,0 +1,254 @@
+[
+  {
+    "id": "sennheiser-hd-600",
+    "name": "Sennheiser HD 600",
+    "source": "oratory1990",
+    "path": "oratory1990/over-ear/Sennheiser HD 600/Sennheiser HD 600 ParametricEQ.txt",
+    "file": "sennheiser-hd-600.txt"
+  },
+  {
+    "id": "sennheiser-hd-650",
+    "name": "Sennheiser HD 650",
+    "source": "oratory1990",
+    "path": "oratory1990/over-ear/Sennheiser HD 650/Sennheiser HD 650 ParametricEQ.txt",
+    "file": "sennheiser-hd-650.txt"
+  },
+  {
+    "id": "sennheiser-hd-800-s",
+    "name": "Sennheiser HD 800 S",
+    "source": "oratory1990",
+    "path": "oratory1990/over-ear/Sennheiser HD 800 S/Sennheiser HD 800 S ParametricEQ.txt",
+    "file": "sennheiser-hd-800-s.txt"
+  },
+  {
+    "id": "sennheiser-hd-560s",
+    "name": "Sennheiser HD 560S",
+    "source": "oratory1990",
+    "path": "oratory1990/over-ear/Sennheiser HD 560S/Sennheiser HD 560S ParametricEQ.txt",
+    "file": "sennheiser-hd-560s.txt"
+  },
+  {
+    "id": "sennheiser-hd-660-s",
+    "name": "Sennheiser HD 660 S",
+    "source": "oratory1990",
+    "path": "oratory1990/over-ear/Sennheiser HD 660 S/Sennheiser HD 660 S ParametricEQ.txt",
+    "file": "sennheiser-hd-660-s.txt"
+  },
+  {
+    "id": "sennheiser-momentum-4-wireless",
+    "name": "Sennheiser Momentum 4 Wireless",
+    "source": "oratory1990",
+    "path": "oratory1990/over-ear/Sennheiser Momentum 4 Wireless/Sennheiser Momentum 4 Wireless ParametricEQ.txt",
+    "file": "sennheiser-momentum-4-wireless.txt"
+  },
+  {
+    "id": "sony-wh-1000xm3",
+    "name": "Sony WH-1000XM3",
+    "source": "oratory1990",
+    "path": "oratory1990/over-ear/Sony WH-1000XM3/Sony WH-1000XM3 ParametricEQ.txt",
+    "file": "sony-wh-1000xm3.txt"
+  },
+  {
+    "id": "sony-wh-1000xm4",
+    "name": "Sony WH-1000XM4",
+    "source": "oratory1990",
+    "path": "oratory1990/over-ear/Sony WH-1000XM4/Sony WH-1000XM4 ParametricEQ.txt",
+    "file": "sony-wh-1000xm4.txt"
+  },
+  {
+    "id": "sony-wh-1000xm5",
+    "name": "Sony WH-1000XM5",
+    "source": "oratory1990",
+    "path": "oratory1990/over-ear/Sony WH-1000XM5/Sony WH-1000XM5 ParametricEQ.txt",
+    "file": "sony-wh-1000xm5.txt"
+  },
+  {
+    "id": "jbl-quantum-100",
+    "name": "JBL Quantum 100",
+    "source": "Rtings on HMS II.3",
+    "path": "Rtings/HMS II.3 over-ear/JBL Quantum 100/JBL Quantum 100 ParametricEQ.txt",
+    "file": "jbl-quantum-100.txt"
+  },
+  {
+    "id": "audio-technica-ath-m50x",
+    "name": "Audio-Technica ATH-M50x",
+    "source": "oratory1990",
+    "path": "oratory1990/over-ear/Audio-Technica ATH-M50x/Audio-Technica ATH-M50x ParametricEQ.txt",
+    "file": "audio-technica-ath-m50x.txt"
+  },
+  {
+    "id": "hifiman-sundara",
+    "name": "HIFIMAN Sundara",
+    "source": "crinacle on GRAS 43AG-7",
+    "path": "crinacle/GRAS 43AG-7 over-ear/HIFIMAN Sundara/HIFIMAN Sundara ParametricEQ.txt",
+    "file": "hifiman-sundara.txt"
+  },
+  {
+    "id": "apple-airpods-max",
+    "name": "Apple AirPods Max",
+    "source": "oratory1990",
+    "path": "oratory1990/over-ear/Apple AirPods Max/Apple AirPods Max ParametricEQ.txt",
+    "file": "apple-airpods-max.txt"
+  },
+  {
+    "id": "philips-fidelio-x2hr",
+    "name": "Philips Fidelio X2HR",
+    "source": "oratory1990",
+    "path": "oratory1990/over-ear/Philips Fidelio X2HR/Philips Fidelio X2HR ParametricEQ.txt",
+    "file": "philips-fidelio-x2hr.txt"
+  },
+  {
+    "id": "akg-k712-pro",
+    "name": "AKG K712 PRO",
+    "source": "Rtings on HMS II.3",
+    "path": "Rtings/HMS II.3 over-ear/AKG K712 PRO/AKG K712 PRO ParametricEQ.txt",
+    "file": "akg-k712-pro.txt"
+  },
+  {
+    "id": "focal-bathys",
+    "name": "Focal Bathys",
+    "source": "oratory1990",
+    "path": "oratory1990/over-ear/Focal Bathys/Focal Bathys ParametricEQ.txt",
+    "file": "focal-bathys.txt"
+  },
+  {
+    "id": "apple-airpods-pro-2",
+    "name": "Apple AirPods Pro 2",
+    "source": "Harpo",
+    "path": "Harpo/in-ear/Apple Airpods Pro 2/Apple Airpods Pro 2 ParametricEQ.txt",
+    "file": "apple-airpods-pro-2.txt"
+  },
+  {
+    "id": "sony-wf-1000xm4",
+    "name": "Sony WF-1000XM4",
+    "source": "oratory1990",
+    "path": "oratory1990/in-ear/Sony WF-1000XM4/Sony WF-1000XM4 ParametricEQ.txt",
+    "file": "sony-wf-1000xm4.txt"
+  },
+  {
+    "id": "sony-wf-1000xm5",
+    "name": "Sony WF-1000XM5",
+    "source": "oratory1990",
+    "path": "oratory1990/in-ear/Sony WF-1000XM5/Sony WF-1000XM5 ParametricEQ.txt",
+    "file": "sony-wf-1000xm5.txt"
+  },
+  {
+    "id": "moondrop-chu-2",
+    "name": "Moondrop Chu 2",
+    "source": "crinacle on 711",
+    "path": "crinacle/711 in-ear/Moondrop Chu 2/Moondrop Chu 2 ParametricEQ.txt",
+    "file": "moondrop-chu-2.txt"
+  },
+  {
+    "id": "moondrop-blessing-3",
+    "name": "Moondrop Blessing 3",
+    "source": "crinacle on 711",
+    "path": "crinacle/711 in-ear/Moondrop Blessing 3/Moondrop Blessing 3 ParametricEQ.txt",
+    "file": "moondrop-blessing-3.txt"
+  },
+  {
+    "id": "moondrop-aria",
+    "name": "Moondrop Aria",
+    "source": "oratory1990",
+    "path": "oratory1990/in-ear/Moondrop Aria/Moondrop Aria ParametricEQ.txt",
+    "file": "moondrop-aria.txt"
+  },
+  {
+    "id": "moondrop-starfield",
+    "name": "Moondrop Starfield",
+    "source": "oratory1990",
+    "path": "oratory1990/in-ear/Moondrop Starfield/Moondrop Starfield ParametricEQ.txt",
+    "file": "moondrop-starfield.txt"
+  },
+  {
+    "id": "truthear-hexa",
+    "name": "Truthear Hexa",
+    "source": "oratory1990",
+    "path": "oratory1990/in-ear/Truthear Hexa/Truthear Hexa ParametricEQ.txt",
+    "file": "truthear-hexa.txt"
+  },
+  {
+    "id": "truthear-hola",
+    "name": "Truthear Hola",
+    "source": "crinacle on 711",
+    "path": "crinacle/711 in-ear/Truthear Hola/Truthear Hola ParametricEQ.txt",
+    "file": "truthear-hola.txt"
+  },
+  {
+    "id": "truthear-gate",
+    "name": "Truthear Gate",
+    "source": "oratory1990",
+    "path": "oratory1990/in-ear/Truthear Gate/Truthear Gate ParametricEQ.txt",
+    "file": "truthear-gate.txt"
+  },
+  {
+    "id": "tin-hifi-t2",
+    "name": "Tin HiFi T2",
+    "source": "oratory1990",
+    "path": "oratory1990/in-ear/Tin HiFi T2/Tin HiFi T2 ParametricEQ.txt",
+    "file": "tin-hifi-t2.txt"
+  },
+  {
+    "id": "shure-se215",
+    "name": "Shure SE215",
+    "source": "oratory1990",
+    "path": "oratory1990/in-ear/Shure SE215/Shure SE215 ParametricEQ.txt",
+    "file": "shure-se215.txt"
+  },
+  {
+    "id": "shure-se535",
+    "name": "Shure SE535",
+    "source": "oratory1990",
+    "path": "oratory1990/in-ear/Shure SE535/Shure SE535 ParametricEQ.txt",
+    "file": "shure-se535.txt"
+  },
+  {
+    "id": "kz-castor",
+    "name": "KZ Castor (off-off-off-off)",
+    "source": "Super Review",
+    "path": "Super Review/in-ear/KZ Castor (off-off-off-off)/KZ Castor (off-off-off-off) ParametricEQ.txt",
+    "file": "kz-castor.txt"
+  },
+  {
+    "id": "kz-zsn-pro",
+    "name": "KZ ZSN Pro",
+    "source": "crinacle on 711",
+    "path": "crinacle/711 in-ear/KZ ZSN Pro/KZ ZSN Pro ParametricEQ.txt",
+    "file": "kz-zsn-pro.txt"
+  },
+  {
+    "id": "sennheiser-ie-900",
+    "name": "Sennheiser IE 900",
+    "source": "oratory1990",
+    "path": "oratory1990/in-ear/Sennheiser IE 900/Sennheiser IE 900 ParametricEQ.txt",
+    "file": "sennheiser-ie-900.txt"
+  },
+  {
+    "id": "samsung-galaxy-buds2-pro",
+    "name": "Samsung Galaxy Buds2 Pro",
+    "source": "oratory1990",
+    "path": "oratory1990/in-ear/Samsung Galaxy Buds2 Pro/Samsung Galaxy Buds2 Pro ParametricEQ.txt",
+    "file": "samsung-galaxy-buds2-pro.txt"
+  },
+  {
+    "id": "etymotic-er2se",
+    "name": "Etymotic ER2SE",
+    "source": "oratory1990",
+    "path": "oratory1990/in-ear/Etymotic ER2SE/Etymotic ER2SE ParametricEQ.txt",
+    "file": "etymotic-er2se.txt"
+  },
+  {
+    "id": "etymotic-er4sr",
+    "name": "Etymotic ER4SR",
+    "source": "oratory1990",
+    "path": "oratory1990/in-ear/Etymotic ER4SR/Etymotic ER4SR ParametricEQ.txt",
+    "file": "etymotic-er4sr.txt"
+  },
+  {
+    "id": "bose-quietcomfort-45",
+    "name": "Bose QuietComfort 45",
+    "source": "oratory1990",
+    "path": "oratory1990/over-ear/Bose QuietComfort 45/Bose QuietComfort 45 ParametricEQ.txt",
+    "file": "bose-quietcomfort-45.txt"
+  }
+]
