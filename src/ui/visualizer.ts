@@ -5,7 +5,15 @@
 // in the other modes.
 import type { Player } from '../audio/player';
 import { createMilkdrop, webgl2Available, type MilkdropHandle } from '../visual/milkdrop';
-import { barsFromBytes, drawBars, drawScope, scopePoints, spectrumBinRanges, type BinRange } from '../visual/spectrum';
+import {
+  barsFromBytes,
+  drawBars,
+  drawScope,
+  scopePoints,
+  spectrumBinRanges,
+  updatePeakCaps,
+  type BinRange,
+} from '../visual/spectrum';
 import { bindPointer, type PointerGesture } from './gestures';
 import { el, messageOf } from './dom';
 
@@ -94,6 +102,9 @@ export function mountVisualizer(root: HTMLElement, options: VisualizerOptions): 
   let ranges: BinRange[] = [];
   let rangesKey = '';
   let freqBytes = new Uint8Array(0);
+  let peakLeft = new Float32Array(0);
+  let peakRight = new Float32Array(0);
+  let lastSpectrumAt: number | null = null;
   let scopeLeft = new Float32Array(0);
   let scopeRight = new Float32Array(0);
   let lastSize = { width: 0, height: 0 };
@@ -134,11 +145,18 @@ export function mountVisualizer(root: HTMLElement, options: VisualizerOptions): 
     const width = lastSize.width;
     const height = lastSize.height;
     ctx.clearRect(0, 0, width, height);
+    const now = performance.now();
+    const dtSec = lastSpectrumAt === null ? 0 : Math.min(0.1, (now - lastSpectrumAt) / 1000);
+    lastSpectrumAt = now;
     left.getByteFrequencyData(freqBytes);
-    drawBars(ctx, barsFromBytes(freqBytes, ranges), width, height, 'rgba(165, 243, 252, 0.85)');
+    const leftBars = barsFromBytes(freqBytes, ranges);
+    peakLeft = updatePeakCaps(peakLeft, leftBars, dtSec);
+    drawBars(ctx, leftBars, width, height, 'rgba(165, 243, 252, 0.85)', peakLeft);
     right.getByteFrequencyData(freqBytes);
+    const rightBars = barsFromBytes(freqBytes, ranges);
+    peakRight = updatePeakCaps(peakRight, rightBars, dtSec);
     ctx.globalAlpha = 0.5;
-    drawBars(ctx, barsFromBytes(freqBytes, ranges), width, height, 'rgba(244, 114, 182, 0.85)');
+    drawBars(ctx, rightBars, width, height, 'rgba(244, 114, 182, 0.85)', peakRight);
     ctx.globalAlpha = 1;
   }
 

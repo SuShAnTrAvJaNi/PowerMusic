@@ -58,12 +58,35 @@ export function scopePoints(samples: Float32Array, width: number): Float32Array 
   return points;
 }
 
+// Peak caps rise instantly with each bar and then fall at a fixed rate in normalised height per
+// second, so the fall speed is the same at any frame rate.
+export const PEAK_FALL_PER_SEC = 0.9;
+export const PEAK_CAP_PX = 2;
+
+// Returns the cap array for the next frame. Reuses the array when the bar count is unchanged.
+export function updatePeakCaps(
+  caps: Float32Array<ArrayBuffer>,
+  bars: Float32Array,
+  dtSec: number,
+  fallPerSec: number = PEAK_FALL_PER_SEC,
+): Float32Array<ArrayBuffer> {
+  const next: Float32Array<ArrayBuffer> = caps.length === bars.length ? caps : new Float32Array(bars.length);
+  const fall = Math.max(0, fallPerSec) * Math.max(0, dtSec);
+  for (let i = 0; i < bars.length; i++) {
+    const level = Math.min(1, Math.max(0, bars[i] ?? 0));
+    const previous = next[i] ?? 0;
+    next[i] = level >= previous ? level : Math.max(level, previous - fall);
+  }
+  return next;
+}
+
 export function drawBars(
   ctx: CanvasRenderingContext2D,
   bars: Float32Array,
   width: number,
   height: number,
   color: string,
+  peaks?: Float32Array,
 ): void {
   if (bars.length === 0) return;
   const gap = 2;
@@ -72,7 +95,12 @@ export function drawBars(
   for (let i = 0; i < bars.length; i++) {
     const level = Math.min(1, Math.max(0, bars[i] ?? 0));
     const barHeight = level * height;
-    ctx.fillRect(i * (barWidth + gap), height - barHeight, barWidth, barHeight);
+    const x = i * (barWidth + gap);
+    ctx.fillRect(x, height - barHeight, barWidth, barHeight);
+    if (peaks) {
+      const peak = Math.min(1, Math.max(0, peaks[i] ?? 0));
+      ctx.fillRect(x, height - peak * height - PEAK_CAP_PX, barWidth, PEAK_CAP_PX);
+    }
   }
 }
 

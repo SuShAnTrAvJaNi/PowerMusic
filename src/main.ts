@@ -3,7 +3,7 @@ import './ui/player/player.css';
 import './ui/dsp.css';
 import { Player } from './audio/player';
 import { openDatabase, requestPersistentStorage } from './persistence/idb';
-import { getAudioBlob } from './persistence/repos';
+import { getAnalysis, getAudioBlob, putAnalysis } from './persistence/repos';
 import { messageOf, setStatus } from './ui/dom';
 import { mountLibrary } from './ui/screens/library';
 import { mountPlayerShell } from './ui/player/shell';
@@ -27,11 +27,18 @@ async function boot(): Promise<void> {
   const db = await openDatabase();
   const persistent = await requestPersistentStorage();
 
-  const player = new Player(async (track) => {
-    const blob = await getAudioBlob(db, track.id);
-    if (!blob) throw new Error(`Audio for ${track.title} is missing from the library`);
-    return blob;
-  });
+  const player = new Player(
+    async (track) => {
+      const blob = await getAudioBlob(db, track.id);
+      if (!blob) throw new Error(`Audio for ${track.title} is missing from the library`);
+      return blob;
+    },
+    undefined,
+    {
+      get: (fingerprint) => getAnalysis(db, fingerprint),
+      put: (fingerprint, analysis) => putAnalysis(db, fingerprint, analysis),
+    },
+  );
   mountPlayerShell(playerRoot, { db, player });
 
   mountLibrary(view, db, {

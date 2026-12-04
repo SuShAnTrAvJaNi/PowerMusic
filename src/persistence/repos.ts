@@ -3,6 +3,8 @@
 import type { TrackRecord } from '../metadata/types';
 import type { EqPreset, PresetBinding } from '../eq/types';
 import { requestToPromise, transactionDone } from './idb';
+import { ANALYSIS_CACHE_VERSION } from '../audio/analysis-cache';
+import type { TrackAnalysis } from '../audio/analysis-client';
 
 const TRACKS = 'tracks';
 const BLOBS = 'blobs';
@@ -11,6 +13,7 @@ const SETTINGS = 'settings';
 const PRESETS = 'presets';
 const BINDINGS = 'bindings';
 const LYRICS = 'lyrics';
+const ANALYSIS = 'analysis';
 
 export async function listPresets(db: IDBDatabase): Promise<EqPreset[]> {
   const tx = db.transaction(PRESETS, 'readonly');
@@ -174,5 +177,37 @@ export async function setSetting(db: IDBDatabase, key: string, value: unknown): 
   const tx = db.transaction(SETTINGS, 'readwrite');
   const done = transactionDone(tx);
   tx.objectStore(SETTINGS).put({ key, value } satisfies SettingRow);
+  await done;
+}
+
+export interface AnalysisRecord {
+  fingerprint: string;
+  version: number;
+  bpm: number | null;
+  lufs: number;
+  truePeakDb: number;
+}
+
+export async function getAnalysis(db: IDBDatabase, fingerprint: string): Promise<TrackAnalysis | undefined> {
+  const tx = db.transaction(ANALYSIS, 'readonly');
+  const done = transactionDone(tx);
+  const row = await requestToPromise<AnalysisRecord | undefined>(tx.objectStore(ANALYSIS).get(fingerprint));
+  await done;
+  // Measurements from an older algorithm version are treated as absent and recomputed.
+  if (!row || row.version !== ANALYSIS_CACHE_VERSION) return undefined;
+  return { bpm: row.bpm, lufs: row.lufs, truePeakDb: row.truePeakDb };
+}
+
+export async function putAnalysis(db: IDBDatabase, fingerprint: string, analysis: TrackAnalysis): Promise<void> {
+  const tx = db.transaction(ANALYSIS, 'readwrite');
+  const done = transactionDone(tx);
+  const record: AnalysisRecord = {
+    fingerprint,
+    version: ANALYSIS_CACHE_VERSION,
+    bpm: analysis.bpm,
+    lufs: analysis.lufs,
+    truePeakDb: analysis.truePeakDb,
+  };
+  tx.objectStore(ANALYSIS).put(record);
   await done;
 }

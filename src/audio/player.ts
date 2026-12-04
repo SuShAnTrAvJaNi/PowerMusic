@@ -10,6 +10,7 @@ import { decodeTrack } from './decode';
 import { DeckScheduler } from './scheduler';
 import { AnalysisClient, UNKNOWN_ANALYSIS, type TrackAnalysis } from './analysis-client';
 import { automixFactor, clampCrossfade } from './automix';
+import { analysisWithCache, type AnalysisStore } from './analysis-cache';
 
 export type BlobLoader = (track: TrackRecord) => Promise<Blob>;
 
@@ -55,6 +56,7 @@ const SCAN_SNIPPET_SEC = 0.085;
 export class Player {
   private readonly loadBlob: BlobLoader;
   private readonly analysis: AnalysisClient;
+  private readonly analysisStore: AnalysisStore | null;
   private readonly listeners = new Set<Listener>();
   private readonly analysisCache = new Map<string, Promise<TrackAnalysis>>();
   private context: AudioContext | null = null;
@@ -76,9 +78,14 @@ export class Player {
   private scanPos = 0;
   private scanTimer: ReturnType<typeof setInterval> | null = null;
 
-  constructor(loadBlob: BlobLoader, analysis: AnalysisClient = new AnalysisClient()) {
+  constructor(
+    loadBlob: BlobLoader,
+    analysis: AnalysisClient = new AnalysisClient(),
+    analysisStore: AnalysisStore | null = null,
+  ) {
     this.loadBlob = loadBlob;
     this.analysis = analysis;
+    this.analysisStore = analysisStore;
   }
 
   get track(): TrackRecord | null {
@@ -323,7 +330,7 @@ export class Player {
   private analysisFor(track: TrackRecord, buffer: AudioBuffer): Promise<TrackAnalysis> {
     const cached = this.analysisCache.get(track.id);
     if (cached) return cached;
-    const promise = this.analysis.analyse(buffer);
+    const promise = analysisWithCache(this.analysisStore, track.fingerprint, () => this.analysis.analyse(buffer));
     this.analysisCache.set(track.id, promise);
     return promise;
   }
